@@ -1,0 +1,39 @@
+groups:
+  - name: kyiv_solar_alerts
+    interval: 15s
+    rules:
+      - alert: PanelOverheating
+        expr: solar_panel_temperature_c > 60
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Перегрів фотомодулів на {{ $labels.station_name }}"
+          description: "Температура панелей {{ $value }} °C перевищує 60 °C понад 5 хв."
+
+      - alert: LowPanelEfficiency
+        expr: (solar_panel_efficiency_pct < 12) and (solar_irradiance_wm2 > 100)
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Низький ККД станції {{ $labels.station_name }}"
+          description: "Ефективність впала до {{ $value }} % при достатній інсоляції."
+
+      - alert: SharpGenerationDrop
+        expr: ((solar_generation_mw - (solar_generation_mw offset 5m)) / clamp_min(solar_generation_mw offset 5m, 0.05)) < -0.20
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Різке падіння потужності на {{ $labels.station_name }}"
+          description: "Зниження виробітку перевищує 20% за останні 5 хвилин."
+
+      - alert: NoDaytimeGeneration
+        expr: (solar_generation_mw == 0) and on() (solar_sim_hour >= 10 and solar_sim_hour <= 16)
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Відсутня генерація вдень на {{ $labels.station_name }}"
+          description: "Потужність дорівнює 0 МВт у денний час (10:00–16:00)."

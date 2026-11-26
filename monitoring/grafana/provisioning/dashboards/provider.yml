@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: KyivSolar
+    folder: EnergyMonitoring
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards
